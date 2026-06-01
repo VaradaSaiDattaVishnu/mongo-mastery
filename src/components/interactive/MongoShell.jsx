@@ -12,6 +12,7 @@ function MongoShell({ defaultCode = '', onRun }) {
   const [copied, setCopied] = useState(false)
   const [showCollections, setShowCollections] = useState(false)
   const textareaRef = useRef(null)
+  const highlightRef = useRef(null)
   const addShellEntry = useStore(s => s.addShellEntry)
 
   const runQuery = useCallback(() => {
@@ -137,7 +138,7 @@ function MongoShell({ defaultCode = '', onRun }) {
     const tokens = tokenize(line)
     return (
       <div key={i} className="flex">
-        <span className="text-ink-muted select-none w-8 text-right mr-4 text-xs leading-[1.55]">
+        <span className="text-ink-muted select-none w-8 flex-shrink-0 text-right mr-4 text-xs leading-[1.55]">
           {i + 1}
         </span>
         <span className="leading-[1.55]">
@@ -209,8 +210,8 @@ function MongoShell({ defaultCode = '', onRun }) {
 
         {/* Code area with syntax highlighting overlay */}
         <div className="relative">
-          {/* Highlighted overlay */}
-          <div className="absolute inset-0 px-4 py-3 pointer-events-none font-mono text-sm overflow-auto whitespace-pre">
+          {/* Highlighted overlay (scroll kept in sync with the textarea below) */}
+          <div ref={highlightRef} className="absolute inset-0 px-4 py-3 pointer-events-none font-mono text-sm overflow-auto whitespace-pre">
             {highlightedLines}
           </div>
           {/* Actual textarea (invisible text, handles input) */}
@@ -219,7 +220,14 @@ function MongoShell({ defaultCode = '', onRun }) {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent text-transparent caret-mongo-neon font-mono text-sm px-4 py-3 resize-none focus:outline-none min-h-[120px]"
+            onScroll={(e) => {
+              if (highlightRef.current) {
+                highlightRef.current.scrollTop = e.currentTarget.scrollTop
+                highlightRef.current.scrollLeft = e.currentTarget.scrollLeft
+              }
+            }}
+            wrap="off"
+            className="w-full bg-transparent text-transparent caret-mongo-neon font-mono text-sm leading-[1.55] pl-16 pr-4 py-3 resize-none focus:outline-none min-h-[120px] whitespace-pre overflow-auto"
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
